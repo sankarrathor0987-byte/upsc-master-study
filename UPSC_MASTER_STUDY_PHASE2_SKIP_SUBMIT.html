@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c35"><link rel="manifest" href="./manifest.webmanifest"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}</script><title>UPSC Master Study</title>
+<style>
+:root{--navy:#101c35;--blue:#1e3a68;--gold:#e5b95c;--bg:#f4f6fa;--ink:#172238;--muted:#68758b;--white:#fff;--green:#16845b;--red:#bd3c48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#203e70);color:white;padding:22px max(18px,calc((100% - 1050px)/2))}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;color:#d7e1f3}
+main{max-width:1050px;margin:auto;padding:18px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+select,button,input,textarea{font:inherit;border:1px solid #d5dce7;border-radius:10px;padding:11px;background:white;color:var(--ink)}
+button{cursor:pointer;background:var(--blue);color:white;border:0;font-weight:650}button.secondary{background:#e8edf5;color:var(--blue)}button:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:white;border:1px solid #e1e6ef;border-radius:15px;padding:16px;box-shadow:0 3px 12px #152b4b0a}
+.card h3{margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;background:#eef3fb;color:#23436f;padding:4px 9px;border-radius:30px;font-size:12px;margin:3px}
+h2{font-size:20px;margin:20px 0 12px}.subject{cursor:pointer;transition:.15s}.subject:hover{border-color:#9aafd0;transform:translateY(-1px)}
+.panel{background:white;border:1px solid #e1e6ef;border-radius:15px;padding:18px;margin-top:15px}
+.option{display:block;width:100%;text-align:left;background:white;color:var(--ink);border:1px solid #dbe1eb;margin:9px 0;padding:13px;border-radius:10px;font-weight:500}
+.option.selected{border:2px solid #2c5d9d;background:#eef4ff}.option.correct{border:2px solid var(--green);background:#eaf8f1}.option.wrong{border:2px solid var(--red);background:#fff0f1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.progress{height:8px;background:#e8edf4;border-radius:10px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--gold);width:0}
+.hidden{display:none!important}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:110px;background:#f2f5fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:22px}
+footer{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+a{color:#245a9d}textarea{width:100%;min-height:100px}
+@media(max-width:560px){header h1{font-size:21px}main{padding:12px}.panel{padding:14px}}
+</style></head>
+<body>
+<header><h1>📚 UPSC MASTER STUDY</h1><p>Prelims • CSAT • Mains | हिंदी + English | Chapter-wise अभ्यास</p></header>
+<main>
+<div class="toolbar">
+<select id="lang"><option value="hi">हिंदी माध्यम</option><option value="en">English Medium</option></select>
+<select id="exam"><option>सभी परीक्षाएँ</option><option>Prelims GS</option><option>CSAT</option><option>Mains GS</option></select>
+<button class="secondary" id="homeBtn">डैशबोर्ड</button><button class="secondary" id="reviewBtn">गलत प्रश्न</button>
+</div>
+<section id="dashboard">
+<div class="grid">
+<div class="card"><span class="pill">आपका अध्ययन</span><h3>अपनी तैयारी शुरू करें</h3><p class="muted">विषय चुनें, अध्याय खोलें और अभ्यास करें। आपकी प्रगति इसी डिवाइस में सेव होगी।</p></div>
+<div class="card"><h3>📊 प्रदर्शन</h3><div class="stats"><div class="stat"><b id="attempted">0</b><span class="muted">Attempted</span></div><div class="stat"><b id="accuracy">0%</b><span class="muted">Accuracy</span></div></div></div>
+</div>
+<h2>विषय और अध्याय</h2><div class="grid" id="subjects"></div>
+<div class="panel"><h3>📖 NCERT और मानक पुस्तकें</h3><p class="muted">कक्षा 6–12 की NCERT, भारतीय राजव्यवस्था, आधुनिक इतिहास, अर्थव्यवस्था, भूगोल, पर्यावरण, कला-संस्कृति और अन्य संदर्भों के लिए आधिकारिक/वैध स्रोत लिंक।</p>
+<p><a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">NCERT Textbooks (कक्षा I–XII)</a> · <a href="https://www.upsc.gov.in/exam-documents/question-papers/" target="_blank" rel="noopener">UPSC Previous Question Papers</a> · <a href="https://www.upsc.gov.in/previous-exam-details/" target="_blank" rel="noopener">UPSC Previous Exam Details / Answer Keys</a></p></div>
+</section>
+<section id="quiz" class="hidden">
+<div class="row"><button class="secondary" id="backBtn">← विषय सूची</button><span class="pill" id="quizTag">Practice Mode</span></div>
+<div class="panel"><div class="row"><label>मोड <select id="modeSelect"><option value="practice">Practice Mode</option><option value="exam">Real Exam Mode</option></select></label><label>प्रश्न संख्या <select id="countSelect"><option value="all">सभी उपलब्ध</option><option value="10">10 (यदि उपलब्ध हों)</option><option value="25">25 (यदि उपलब्ध हों)</option><option value="50">50 (यदि उपलब्ध हों)</option><option value="100">100 (यदि उपलब्ध हों)</option></select></label></div><p class="muted">केवल अलग-अलग उपलब्ध प्रश्न लिए जाएँगे; प्रश्न कम होने पर नकली प्रश्न नहीं जोड़े जाएँगे।</p></div>
+<div class="panel">
+<div class="row"><div><h2 id="topicTitle">अध्याय</h2><div class="muted" id="qCount"></div></div><div class="pill" id="qNo">1 / 10</div></div>
+<div class="progress"><span id="bar"></span></div>
+<h3 id="question"></h3><div id="options"></div>
+<div id="explain" class="card hidden"></div>
+<div class="row" style="margin-top:14px"><button class="secondary" id="prevBtn">पिछला</button><button id="checkBtn">उत्तर जाँचें</button><button id="nextBtn" disabled>अगला प्रश्न →</button></div><div class="muted" id="examHint"></div>
+</div></section>
+<section id="result" class="hidden"><div class="panel"><h2>टेस्ट परिणाम</h2><div class="stats"><div class="stat"><b id="score">0/0</b><span class="muted">सही उत्तर</span></div><div class="stat"><b id="percent">0%</b><span class="muted">Accuracy</span></div><div class="stat"><b id="negativeScore">0</b><span class="muted">Negative Marks</span></div><div class="stat"><b id="finalMarks">0</b><span class="muted">Final Marks</span></div></div><p id="feedback"></p><div id="resultBreakdown" class="card"></div><button id="againBtn">फिर से अभ्यास करें</button> <button class="secondary" id="resultHome">डैशबोर्ड</button></div></section>
+<section id="review" class="hidden"><div class="row"><h2>गलत प्रश्नों की कॉपी</h2><button class="secondary" id="reviewHome">वापस</button></div><div id="wrongList" class="panel"></div></section>
+</main><footer>Personal study prototype • प्रश्न अभ्यास हेतु मौलिक नमूना प्रश्न • आधिकारिक PYQ के लिए UPSC लिंक देखें</footer>
+<script>
+const syllabus=[
+["भारतीय राजव्यवस्था","Polity",["संविधान की ऐतिहासिक पृष्ठभूमि","संविधान सभा और प्रस्तावना","मौलिक अधिकार","राज्य के नीति निदेशक तत्व","मौलिक कर्तव्य","संघीय व्यवस्था","राष्ट्रपति और उपराष्ट्रपति","प्रधानमंत्री और मंत्रिपरिषद","संसद","सर्वोच्च न्यायालय","राज्य सरकार","संवैधानिक निकाय","स्थानीय शासन"]],
+["इतिहास","History",["प्राचीन भारत","सिंधु घाटी सभ्यता","वैदिक काल","बौद्ध और जैन धर्म","मौर्य और गुप्त काल","मध्यकालीन भारत","भक्ति और सूफी आंदोलन","आधुनिक भारत","1857 का विद्रोह","भारतीय राष्ट्रीय आंदोलन","गांधी युग"]],
+["भूगोल","Geography",["भौतिक भूगोल","पृथ्वी की संरचना","जलवायु और मानसून","महासागर","भारत का भूगोल","नदियाँ और जल संसाधन","मृदा और कृषि","विश्व भूगोल","जनसंख्या और नगरीकरण"]],
+["भारतीय अर्थव्यवस्था","Economy",["राष्ट्रीय आय","मुद्रास्फीति","बैंकिंग और RBI","मौद्रिक नीति","राजकोषीय नीति और बजट","कर व्यवस्था","गरीबी और बेरोजगारी","कृषि अर्थव्यवस्था","बाह्य क्षेत्र और भुगतान संतुलन"]],
+["पर्यावरण एवं पारिस्थितिकी","Environment",["पारिस्थितिकी तंत्र","जैव विविधता","संरक्षित क्षेत्र","जलवायु परिवर्तन","प्रदूषण","पर्यावरणीय कानून और संधियाँ"]],
+["विज्ञान एवं प्रौद्योगिकी","Science",["भौतिकी के मूल सिद्धांत","रसायन विज्ञान","जीव विज्ञान","मानव स्वास्थ्य","अंतरिक्ष प्रौद्योगिकी","जैव प्रौद्योगिकी","सूचना प्रौद्योगिकी और AI"]],
+["कला एवं संस्कृति","Culture",["भारतीय स्थापत्य","मूर्तिकला और चित्रकला","शास्त्रीय नृत्य","संगीत","साहित्य","धर्म और दर्शन","त्योहार और विरासत"]],
+["CSAT","CSAT",["अंकगणित","प्रतिशत और अनुपात","लाभ-हानि","समय और कार्य","रीजनिंग","डेटा इंटरप्रिटेशन","रीडिंग कॉम्प्रिहेंशन"]],
+["Mains GS","Mains",["GS-1: समाज और इतिहास","GS-2: शासन और संविधान","GS-3: अर्थव्यवस्था और सुरक्षा","GS-4: नैतिकता","निबंध लेखन","उत्तर लेखन अभ्यास"]]
+];
+const bank={
+"संविधान की ऐतिहासिक पृष्ठभूमि":[
+{q:"भारत में संविधान सभा की मांग को औपचारिक रूप से 1934 में किसने प्रस्तुत किया?",o:["महात्मा गांधी","एम. एन. रॉय","जवाहरलाल नेहरू","सरदार पटेल"],a:1,e:"एम. एन. रॉय ने 1934 में संविधान सभा का विचार प्रस्तुत किया।"},
+{q:"संविधान सभा का गठन किस योजना के आधार पर हुआ?",o:["क्रिप्स मिशन","कैबिनेट मिशन योजना","माउंटबेटन योजना","वेवेल योजना"],a:1,e:"1946 की कैबिनेट मिशन योजना के आधार पर संविधान सभा गठित हुई।"},
+{q:"भारतीय संविधान कब अंगीकृत किया गया?",o:["15 अगस्त 1947","26 नवंबर 1949","26 जनवरी 1950","9 दिसंबर 1946"],a:1,e:"संविधान 26 नवंबर 1949 को अंगीकृत किया गया।"}
+],
+"मौलिक अधिकार":[
+{q:"भारतीय संविधान में मौलिक अधिकार किस भाग में दिए गए हैं?",o:["भाग II","भाग III","भाग IV","भाग IVA"],a:1,e:"मौलिक अधिकार संविधान के भाग III (अनुच्छेद 12–35) में हैं।"},
+{q:"कानून के समक्ष समानता किस अनुच्छेद में है?",o:["अनुच्छेद 14","अनुच्छेद 19","अनुच्छेद 21","अनुच्छेद 32"],a:0,e:"अनुच्छेद 14 कानून के समक्ष समानता और कानूनों के समान संरक्षण की गारंटी देता है।"},
+{q:"संवैधानिक उपचारों का अधिकार किस अनुच्छेद में है?",o:["अनुच्छेद 20","अनुच्छेद 21","अनुच्छेद ily","अनुच्छेद 32"],a:3,e:"अनुच्छेद 32 मौलिक अधिकारों के प्रवर्तन के लिए सर्वोच्च न्यायालय जाने का अधिकार देता है।"}
+],
+"राष्ट्रीय आय":[
+{q:"GDP का सामान्य अर्थ क्या है?",o:["नागरिकों की कुल संपत्ति","देश की सीमा में एक अवधि में उत्पादित अंतिम वस्तुओं और सेवाओं का मूल्य","सरकार की कुल आय","केवल कृषि उत्पादन"],a:1,e:"GDP देश की घरेलू सीमा के भीतर एक अवधि में उत्पादित अंतिम वस्तुओं और सेवाओं के बाजार मूल्य को मापता है।"}
+],
+"पारिस्थितिकी तंत्र":[
+{q:"पारिस्थितिकी तंत्र में उत्पादक सामान्यतः कौन होते हैं?",o:["शाकाहारी जीव","मांसाहारी जीव","हरे पौधे","अपघटक"],a:2,e:"हरे पौधे प्रकाश संश्लेषण द्वारा भोजन बनाते हैं, इसलिए प्राथमिक उत्पादक हैं।"}
+],
+"मौलिक कर्तव्य":[
+{q:"मौलिक कर्तव्य संविधान के किस भाग में हैं?",o:["भाग III","भाग IV","भाग IVA","भाग V"],a:2,e:"मौलिक कर्तव्य भाग IVA के अनुच्छेद 51A में दिए गए हैं।"}
+],
+"1857 का विद्रोह":[
+{q:"1857 के विद्रोह का तात्कालिक कारण किसे माना जाता है?",o:["स्थायी बंदोबस्त","चर्बी वाले कारतूसों का विवाद","सहायक संधि","इल्बर्ट बिल"],a:1,e:"एनफील्ड राइफल के कारतूसों पर चर्बी होने की खबर तत्काल कारण बनी।"}
+],
+"अंकगणित":[
+{q:"किसी संख्या का 20% = 50 है। संख्या कितनी है?",o:["100","150","200","250"],a:3,e:"संख्या = 50 × 100 / 20 = 250।"}
+],
+"संविधान सभा और प्रस्तावना":[
+{q:"प्रस्तावना में 'समाजवादी' और 'पंथनिरपेक्ष' शब्द किस संशोधन से जोड़े गए?",o:["24वाँ","42वाँ","44वाँ","52वाँ"],a:1,e:"42वें संविधान संशोधन अधिनियम, 1976 द्वारा ये शब्द जोड़े गए।"}
+]
+};
+const generated=(topic)=>{
+  // Never manufacture 100 copies of a small sample bank.
+  return (bank[topic]||[]).map((q,i)=>({...q,id:topic+"-"+i}));
+};
+let current=[],idx=0,chosen=null,checked=false,wrong=[],answers={},mode="practice",topicNow="";
+const $=id=>document.getElementById(id);
+function show(id){["dashboard","quiz","result","review"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function renderSubjects(){ $("subjects").innerHTML=syllabus.map((s,i)=>`<div class="card subject" data-i="${i}"><h3>${s[0]}</h3><div class="muted">${s[2].length} अध्याय • ${s[1]}</div><div>${s[2].slice(0,3).map(x=>`<span class="pill">${x}</span>`).join("")}</div></div>`).join("");document.querySelectorAll(".subject").forEach(el=>el.onclick=()=>openSubject(+el.dataset.i));}
+function openSubject(i){let s=syllabus[i];$("subjects").innerHTML=`<div class="card"><button class="secondary" id="subBack">← सभी विषय</button><h2>${s[0]}</h2><p class="muted">अध्याय चुनें • वास्तविक अलग-अलग प्रश्नों की संख्या दिखाई गई है।</p>${s[2].map(t=>`<div class="row" style="padding:10px 0;border-bottom:1px solid #edf0f5"><span>${t}<small class="muted" style="display:block">${(bank[t]||[]).length} प्रश्न उपलब्ध</small></span><button data-topic="${t}" class="startTopic">अभ्यास शुरू करें</button></div>`).join("")}</div>`;$("subBack").onclick=renderSubjects;document.querySelectorAll(".startTopic").forEach(b=>b.onclick=()=>start(b.dataset.topic));}
+function start(topic){
+ topicNow=topic;let pool=generated(topic);
+ if(!pool.length){alert("इस अध्याय के लिए अभी प्रश्न उपलब्ध नहीं हैं। नकली या दोहराए प्रश्न दिखाने के बजाय पहले वास्तविक प्रश्न जोड़े जाएँगे।");return}
+ mode=$("modeSelect").value;let wanted=$("countSelect").value;let n=wanted==="all"?pool.length:Math.min(Number(wanted),pool.length);
+ current=pool.slice().sort(()=>Math.random()-.5).slice(0,n);idx=0;wrong=[];answers={};chosen=null;checked=false;
+ $("topicTitle").textContent=topic;$("qCount").textContent=`${current.length} अलग-अलग प्रश्न`; $("quizTag").textContent=mode==="exam"?"Real Exam Mode":"Practice Mode";
+ $("examHint").textContent=mode==="exam"?"किसी भी प्रश्न को छोड़ सकते हैं। Submit Test के बाद Final Result खुलेगा।":"प्रश्न छोड़ सकते हैं। उत्तर जाँचें से अभ्यास प्रतिक्रिया मिलेगी; Final Result केवल टेस्ट जमा करने पर खुलेगा।";
+ show("quiz");renderQ();
+}
+function renderQ(){
+ let q=current[idx],prior=answers[idx];chosen=prior?prior.choice:null;checked=!!(prior&&prior.checked);
+ $("qNo").textContent=`${idx+1} / ${current.length}`;$("bar").style.width=((idx+1)/current.length*100)+"%";$("question").textContent=q.q;
+ $("options").innerHTML=q.o.map((o,i)=>`<button class="option ${chosen===i?"selected":""}" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("");
+ document.querySelectorAll(".option").forEach(btn=>btn.onclick=()=>{if(checked)return;chosen=+btn.dataset.i;document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected")});
+ $("explain").classList.add("hidden");$("checkBtn").classList.toggle("hidden",mode==="exam");$("checkBtn").disabled=checked;
+ $("prevBtn").disabled=idx===0;$("nextBtn").disabled=false;$("nextBtn").textContent=idx===current.length-1?"टेस्ट जमा करें":"अगला प्रश्न →";
+}
+function check(){
+ if(chosen===null){alert("कृपया एक विकल्प चुनें।");return}
+ let q=current[idx];answers[idx]={choice:chosen,checked:true};checked=true;
+ let opts=document.querySelectorAll(".option");opts[q.a].classList.add("correct");
+ if(chosen!==q.a){opts[chosen].classList.add("wrong");wrong.push({q:q.q,o:q.o,a:q.a,e:q.e,selected:chosen})}
+ $("explain").innerHTML=`<b>${chosen===q.a?"सही उत्तर!":"सही उत्तर: "+ "ABCD"[q.a]}</b><p>${q.e}</p>`;$("explain").classList.remove("hidden");
+ $("checkBtn").disabled=true;$("nextBtn").disabled=false;
+}
+function next(){
+ // Save a selected answer; leaving it blank is a valid skip.
+ if(chosen!==null) answers[idx]={choice:chosen,checked:mode==="practice" ? checked : true};
+ else delete answers[idx];
+ if(idx<current.length-1){idx++;renderQ()}
+ else finish();
+}
+function finish(){
+ if(chosen!==null) answers[idx]={choice:chosen,checked:mode==="practice" ? checked : true};
+ else delete answers[idx];
+ const unansweredCount=current.filter((q,i)=>!answers[i]).length;
+ const ok=confirm(`टेस्ट जमा करें?\\nकुल प्रश्न: ${current.length}\\nछोड़े गए प्रश्न: ${unanswered}\\nछोड़े गए प्रश्नों पर कोई Negative Marking नहीं होगी।\\nSubmit करने के बाद ही Final Result खुलेगा।`);
+ if(!ok)return;
+ let right=0,incorrect=0,unanswered=0;
+ current.forEach((q,i)=>{let v=answers[i];if(!v){unanswered++;return}if(v.choice===q.a)right++;else incorrect++});
+ let negative=mode==="exam"?incorrect*(2/3):0,marks=(mode==="exam"?right*2:right)-negative;
+ $("score").textContent=`${right}/${current.length}`;$("percent").textContent=(current.length?Math.round(right/current.length*100):0)+"%";
+ $("negativeScore").textContent=negative.toFixed(2);$("finalMarks").textContent=marks.toFixed(2);
+ $("feedback").textContent=mode==="exam"?"Real Exam Mode: सही +2, गलत −⅔, अनुत्तरित 0 (GS-style practice scoring).":"Practice Mode: प्रत्येक सही उत्तर पर 1 अभ्यास अंक; Negative Marking नहीं।";
+ $("resultBreakdown").innerHTML=`<p>सही: <b>${right}</b> · गलत: <b>${incorrect}</b> · छोड़े: <b>${unanswered}</b></p><hr>`+current.map((q,i)=>{let v=answers[i];return `<p><b>Q${i+1}. ${q.q}</b><br>आपका उत्तर: ${v?"ABCD"[v.choice]:"छोड़ा"} · सही उत्तर: ${"ABCD"[q.a]}<br>${q.e}</p>`}).join("");
+ localStorage.setItem("wrong",JSON.stringify(wrong));$("attempted").textContent=Number(localStorage.getItem("attempted")||0)+current.length;localStorage.setItem("attempted",Number(localStorage.getItem("attempted")||0)+current.length);
+ show("result");
+}
+function review(){let w=JSON.parse(localStorage.getItem("wrong")||"[]");$("wrongList").innerHTML=w.length?w.map(x=>`<div style="padding:12px 0;border-bottom:1px solid #eee"><b>${x.q}</b><p>आपका उत्तर: ${x.o[x.selected]} · सही उत्तर: ${x.o[x.a]}</p><small>${x.e}</small></div>`).join(""):"अभी कोई गलत प्रश्न सेव नहीं है।";show("review")}
+$("checkBtn").onclick=check;$("nextBtn").onclick=next;$("prevBtn").onclick=()=>{if(idx>0){idx--;renderQ()}};$("backBtn").onclick=()=>show("dashboard");$("homeBtn").onclick=()=>{renderSubjects();show("dashboard")};$("reviewBtn").onclick=review;$("reviewHome").onclick=()=>show("dashboard");$("againBtn").onclick=()=>start(topicNow);$("resultHome").onclick=()=>{renderSubjects();show("dashboard")};
+$("lang").onchange=e=>document.documentElement.lang=e.target.value;
+$("exam").onchange=e=>{let v=e.target.value;document.querySelectorAll(".subject").forEach(el=>{let i=+el.dataset.i;el.style.display=v==="सभी परीक्षाएँ"||(v==="Prelims GS"&&i<=6)||(v==="CSAT"&&i===7)||(v==="Mains GS"&&i===8)?"":"none"})};
+renderSubjects();$("attempted").textContent=localStorage.getItem("attempted")||0;
+</script></body></html>
